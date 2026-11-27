@@ -156,5 +156,6 @@ lib/
 
 ## 6. Optimization Highlights
 - **Zero Third-Party Dependency Overhead**: Uses standard Flutter SDK widgets and reactive primitives (`ChangeNotifier`, `ListenableBuilder`), ensuring instant startup and fast compile times.
+- **Search Debouncing**: Employs a 300ms `Timer` debounce mechanism on the Test Master search bar so filtering only executes when the user finishes typing, conserving CPU cycles.
 - **Responsive Layout**: Wrapped inside `ConstrainedBox(maxWidth: 1000)` so it displays well on both mobile screens and desktop web browsers.
 - **Memory Management**: All `TextEditingController` instances are cleanly disposed of in `dispose()` lifecycle hooks.
