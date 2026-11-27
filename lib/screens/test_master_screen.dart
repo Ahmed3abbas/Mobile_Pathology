@@ -4,6 +4,7 @@
 // Use: Allows technicians/administrators to define tests, set prices, and search tests.
 // ============================================================================
 
+import 'dart:async';                            // Provides Timer utility for debouncing search input
 import 'package:flutter/material.dart';          // Material UI components
 import '../models/test_model.dart';              // PathologyTest data model
 import '../services/pathology_service.dart';      // Pathology business logic service
@@ -33,11 +34,17 @@ class _TestMasterScreenState extends State<TestMasterScreen> {
   // Tracks current search query text entered by user
   String _searchQuery = '';
 
+  // Timer instance used to debounce search input by 300ms
+  Timer? _debounceTimer;
+
   // Controls whether the "Add Test" form card is visible or collapsed
   bool _isFormVisible = false;
 
   @override
   void dispose() {
+    // Cancel debounce timer if active to prevent calling setState after dispose
+    _debounceTimer?.cancel();
+
     // Dispose all text controllers when screen is closed to prevent memory leaks
     _nameController.dispose();
     _codeController.dispose();
@@ -257,12 +264,18 @@ class _TestMasterScreenState extends State<TestMasterScreen> {
                   ),
                 ),
 
-              // Search Bar to filter tests by name
+              // Search Bar to filter tests by name with 300ms debouncing
               TextField(
                 controller: _searchController,
                 onChanged: (value) {
-                  setState(() {
-                    _searchQuery = value; // Update search query and re-render
+                  // Cancel any previous pending timer if user continues typing
+                  _debounceTimer?.cancel();
+
+                  // Start a fresh 300ms timer before updating search filter
+                  _debounceTimer = Timer(const Duration(milliseconds: 300), () {
+                    setState(() {
+                      _searchQuery = value; // Update query only after 300ms pause
+                    });
                   });
                 },
                 decoration: InputDecoration(
@@ -272,9 +285,10 @@ class _TestMasterScreenState extends State<TestMasterScreen> {
                       ? IconButton(
                           icon: const Icon(Icons.clear),
                           onPressed: () {
+                            _debounceTimer?.cancel(); // Cancel pending debounce timer
                             _searchController.clear();
                             setState(() {
-                              _searchQuery = ''; // Clear search filter
+                              _searchQuery = ''; // Clear search filter immediately
                             });
                           },
                         )
